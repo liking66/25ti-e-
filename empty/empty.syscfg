@@ -1,0 +1,60 @@
+/**
+ * MSPM0G3507 智能小车 SysConfig 配置
+ * I2C0: PA0=SDA, PA1=SCL (OLED+MPU6050 共用)
+ */
+//@cliArgs --device "MSPM0G350X" --package "LQFP-64(PM)" --part "Default"
+//@v2CliArgs --device "MSPM0G3507" --package "LQFP-64(PM)"
+// @cliArgs --board /ti/boards/LP_MSPM0G3507 --rtos nortos
+
+const SYSCTL = scripting.addModule("/ti/driverlib/SYSCTL");
+const Board  = scripting.addModule("/ti/driverlib/Board", {}, false);
+const GPIO   = scripting.addModule("/ti/driverlib/GPIO", {}, false);
+const UART   = scripting.addModule("/ti/driverlib/UART", {}, false);
+const I2C    = scripting.addModule("/ti/driverlib/I2C", {}, false);
+
+const GPIO_DI  = GPIO.addInstance();
+const GPIO_DO  = GPIO.addInstance();
+const UART3    = UART.addInstance();
+const I2C0     = I2C.addInstance();
+
+SYSCTL.forceDefaultClkConfig = true;
+SYSCTL.clockTreeEn           = true;
+
+/* ===== I2C0: OLED+MPU6050 (PA0=SDA, PA1=SCL, 400kHz) ===== */
+I2C0.$name                     = "CONFIG_I2C0";
+I2C0.basicEnableController     = true;
+I2C0.basicControllerBusSpeed   = 400000;
+I2C0.peripheral.sdaPin.$assign = "PA0";
+I2C0.peripheral.sclPin.$assign = "PA1";
+
+/* ===== UART3 摄像头 (PA26=TX, PA25=RX) ===== */
+UART3.$name                    = "CONFIG_UART3_CAMERA";
+UART3.peripheral.$assign       = "UART3";
+UART3.peripheral.txPin.$assign = "PA26";
+UART3.peripheral.rxPin.$assign = "PA25";
+
+/* ===== GPIO 输入 (内部上拉) ===== */
+GPIO_DI.$name = "CONFIG_GPIO_INPUTS";
+GPIO_DI.associatedPins.create(5);
+GPIO_DI.associatedPins[0].$name       = "TRACK_D4";
+GPIO_DI.associatedPins[0].pin.$assign = "PA14";
+GPIO_DI.associatedPins[1].$name       = "TRACK_D5";
+GPIO_DI.associatedPins[1].pin.$assign = "PA17";
+GPIO_DI.associatedPins[2].$name       = "TRACK_D8";
+GPIO_DI.associatedPins[2].pin.$assign = "PB17";
+GPIO_DI.associatedPins[3].$name       = "ENC2_A";
+GPIO_DI.associatedPins[3].pin.$assign = "PB4";
+GPIO_DI.associatedPins[4].$name       = "KEY_ROW2";
+GPIO_DI.associatedPins[4].pin.$assign = "PA21";
+
+/* ===== GPIO 输出 (推挽) ===== */
+GPIO_DO.$name = "CONFIG_GPIO_OUTPUTS";
+GPIO_DO.associatedPins.create(4);
+GPIO_DO.associatedPins[0].$name       = "MOTOR_AIN2";
+GPIO_DO.associatedPins[0].pin.$assign = "PB0";
+GPIO_DO.associatedPins[1].$name       = "STEP_DIR";
+GPIO_DO.associatedPins[1].pin.$assign = "PB12";
+GPIO_DO.associatedPins[2].$name       = "LED1";
+GPIO_DO.associatedPins[2].pin.$assign = "PB6";
+GPIO_DO.associatedPins[3].$name       = "BEEP";
+GPIO_DO.associatedPins[3].pin.$assign = "PB15";
